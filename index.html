@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>המשימות שלי</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#171a21">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="משימות">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f5f9;--card:#fff;--text:#1d2030;--mute:#7b8094;--line:#e4e6ee;--accent:#5b5ce2;--accent-t:#fff;--chip:#e9eaf6;--danger:#e5484d;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14151c;--card:#1e2029;--text:#eceef6;--mute:#8b90a5;--line:#2c2f3b;--accent:#8587ff;--accent-t:#14151c;--chip:#2a2c3d;--danger:#ff6b70;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14151c;--card:#1e2029;--text:#eceef6;--mute:#8b90a5;--line:#2c2f3b;--accent:#8587ff;--accent-t:#14151c;--chip:#2a2c3d;--danger:#ff6b70;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:16px 14px 110px}
+h1{font-size:26px;margin:6px 4px 2px}
+.sub{color:var(--mute);margin:0 4px 14px;font-size:14px}
+input,select,button{font:inherit;color:inherit}
+.search{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);margin-bottom:10px}
+.row{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.chip{flex:none;border:0;background:var(--chip);padding:8px 14px;border-radius:99px;font-size:14px;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--accent);color:var(--accent-t)}
+.task{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:8px;border:1px solid var(--line)}
+.chk{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--mute);background:none;cursor:pointer;display:grid;place-items:center;padding:0;font-size:15px;color:var(--accent-t)}
+.done .chk{background:var(--ac);border-color:var(--ac)}
+.body{flex:1;min-width:0;cursor:pointer}
+.ttl{font-size:16px;word-break:break-word}
+.done .ttl{text-decoration:line-through;color:var(--mute)}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px;font-size:12px;color:var(--mute)}
+.tag{background:var(--chip);padding:2px 8px;border-radius:99px}
+.late{color:var(--danger);font-weight:600}
+.empty{text-align:center;color:var(--mute);padding:40px 10px}
+.fab{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));inset-inline-start:20px;width:58px;height:58px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-t);font-size:30px;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:5}
+.ov.show{display:flex}
+.sheet{background:var(--card);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:90vh;overflow:auto}
+.sheet h2{margin:0 0 12px;font-size:18px}
+.f{margin-bottom:12px}
+.f label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.f input,.f select{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btns{display:flex;gap:8px;margin-top:6px}
+.btn{flex:1;padding:13px;border-radius:12px;border:0;background:var(--accent);color:var(--accent-t);font-weight:600;cursor:pointer}
+.btn.g{background:var(--chip);color:var(--text);flex:none;padding:13px 18px}
+.btn.d{background:none;color:var(--danger);flex:none}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.toast.show{opacity:1}
+.crow{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.crow input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.cnt{color:var(--mute);font-size:12px;min-width:18px;text-align:center}
+.ib{flex:none;width:38px;height:38px;border-radius:10px;border:0;background:var(--chip);cursor:pointer;font-size:13px}
+.ib:disabled{opacity:.3;cursor:default}
+.ib.x{color:var(--danger)}
+.ib.arm{width:auto;padding:0 10px;background:var(--danger);color:#fff}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mg{border:0;background:var(--chip);padding:9px 14px;border-radius:99px;font-size:14px;cursor:pointer;white-space:nowrap}
+:root{--ac:var(--accent);--tint:transparent;--tint2:var(--chip);--tx:var(--text)}
+.hc{--ac:hsl(var(--h) 65% 52%);--tint:hsl(var(--h) 80% 55%/.13);--tint2:hsl(var(--h) 80% 55%/.24);--tx:hsl(var(--h) 60% 32%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hc{--tx:hsl(var(--h) 85% 78%)}}
+:root[data-theme="dark"] .hc{--tx:hsl(var(--h) 85% 78%)}
+.task.hc{border-inline-start:5px solid var(--ac);background-image:linear-gradient(var(--tint),var(--tint))}
+.hc .tag{background:var(--tint2);color:var(--tx);font-weight:600}
+.hc .chk{border-color:var(--ac)}
+.chip.hc{background:var(--tint2);color:var(--tx)}
+.chip.hc.on{background:var(--ac);color:#fff}
+.sw{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid transparent;background:var(--ac);cursor:pointer;padding:0}
+.sw.cur{border-color:var(--text)}
+.pal{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-2px 0 12px;padding:10px;background:var(--bg);border-radius:12px}
+.hue{flex:1 1 100%;-webkit-appearance:none;appearance:none;height:14px;border-radius:99px;border:0;padding:0;margin:4px 0 2px;background:linear-gradient(90deg,hsl(0 80% 55%),hsl(60 80% 55%),hsl(120 80% 55%),hsl(180 80% 55%),hsl(240 80% 55%),hsl(300 80% 55%),hsl(360 80% 55%))}
+.lnks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.lk{display:inline-flex;align-items:center;gap:4px;padding:6px 11px;border-radius:10px;background:var(--chip);color:var(--text);text-decoration:none;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hc .lk{background:var(--tint2);color:var(--tx);font-weight:600}
+.li{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:10px;padding:5px 5px 5px 10px;margin-bottom:6px;font-size:14px}
+.li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gbar{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:8px}
+.gbar b{color:var(--text);letter-spacing:2px;direction:ltr;unicode-bidi:embed}
+.gbar .chip{align-self:flex-start}
+.tb{display:flex;gap:8px;align-items:center}
+.av{width:38px;height:38px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-t);font-weight:700;font-size:16px;cursor:pointer;overflow:hidden;padding:0;display:grid;place-items:center;flex:none}
+.av img{width:100%;height:100%;object-fit:cover}
+.hist{max-height:190px;overflow:auto;background:var(--bg);border-radius:12px;padding:4px 10px}
+.hi{font-size:12px;padding:7px 0;border-bottom:1px solid var(--line);color:var(--mute)}
+.hi:last-child{border:0}
+.hi div{font-size:13px;color:var(--text);margin-top:2px}
+.sec{font-size:13px;font-weight:700;color:var(--mute);margin:14px 4px 6px}
+.sec.late{color:var(--danger)}
+.alert{display:block;width:100%;text-align:start;border:0;background:rgba(229,72,77,.13);color:var(--danger);font-weight:600;border-radius:14px;padding:11px 14px;margin-bottom:10px;cursor:pointer;font-size:14px}
+.alert.soft{background:var(--chip);color:var(--text)}
+.chip.red{background:rgba(229,72,77,.15);color:var(--danger)}
+.chip.red.on{background:var(--danger);color:#fff}
+.pg{border:0;background:var(--chip);color:var(--text);border-radius:99px;padding:2px 9px;font-size:12px;cursor:pointer}
+.hc .pg{background:var(--tint2);color:var(--tx);font-weight:600}
+.subs{margin-top:8px;border-top:1px solid var(--line);padding-top:4px}
+.sr{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14px;cursor:pointer}
+.sr.d span:last-child,.dn{text-decoration:line-through;color:var(--mute)}
+.sc{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--mute);display:grid;place-items:center;font-size:12px;color:var(--accent-t);padding:0;background:none;cursor:pointer}
+.hc .sc{border-color:var(--ac)}
+.sc.on{background:var(--ac);border-color:var(--ac)}
+.srow{display:flex;gap:8px;margin-bottom:10px}
+.srow .search{margin-bottom:0;flex:1;min-width:0}
+.sortb{flex:none;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:0 14px;cursor:pointer;font-size:14px;white-space:nowrap}
+.opt{display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 14px;border:1px solid var(--line);background:var(--bg);border-radius:12px;margin-bottom:8px;font-size:15px;cursor:pointer;text-align:start}
+.opt small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.opt.on{border-color:var(--accent);background:var(--chip);font-weight:700}
+.mv{display:flex;flex-direction:column;gap:4px;flex:none}
+.mv button{border:0;background:var(--chip);color:var(--text);width:34px;height:30px;border-radius:8px;cursor:pointer;font-size:12px}
+.hc{--tint:hsl(var(--h) 80% 55%/.08)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hc{--tint:hsl(var(--h) 80% 55%/.14)}}
+:root[data-theme="dark"] .hc{--tint:hsl(var(--h) 80% 55%/.14)}
+/* ===== visual refresh: ink chrome, color lives in the categories ===== */
+:root{--bg:#eceef3;--card:#fff;--text:#171a21;--mute:#6c7384;--line:#dde0e8;--accent:#171a21;--accent-t:#fff;--chip:#e0e4ec;--danger:#d92d3a;--fd:'Secular One','Rubik','Arial Hebrew',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1115;--card:#1a1d24;--text:#eceff5;--mute:#8d94a5;--line:#2a2e38;--accent:#eceff5;--accent-t:#0f1115;--chip:#262a34;--danger:#ff6b74}}
+:root[data-theme="dark"]{--bg:#0f1115;--card:#1a1d24;--text:#eceff5;--mute:#8d94a5;--line:#2a2e38;--accent:#eceff5;--accent-t:#0f1115;--chip:#262a34;--danger:#ff6b74}
+body{font-family:'Assistant','Heebo',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;font-size:16px;line-height:1.35}
+.wrap{max-width:620px;padding:22px 16px 130px}
+h1{font-family:var(--fd);font-weight:400;font-size:42px;line-height:1.05;margin:2px 4px 6px}
+.sub{font-size:15px;margin:0 4px 12px}
+.prog{height:6px;border-radius:99px;background:var(--chip);margin:0 4px 18px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--text);border-radius:99px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.mg{background:transparent;border:1.5px solid var(--line);color:var(--text);font-weight:600}
+.search{border-radius:14px;border:1.5px solid transparent;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%238a90a0' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat right 14px center;padding:13px 14px;padding-inline-start:42px}
+.search:focus{outline:0;border-color:var(--text)}
+.sortb{border:0;border-radius:14px;background:var(--card);font-weight:600;color:var(--text)}
+.chip{font-weight:600;padding:8px 15px;background:var(--chip);color:var(--text)}
+.chip:active,.chk:active{transform:scale(.94)}
+.chip.on{background:var(--text);color:var(--bg)}
+.alert{border-radius:14px;border-inline-start:6px solid var(--danger);background:var(--card);color:var(--text)}
+.alert.soft{border-inline-start-color:var(--text);background:var(--card);color:var(--text)}
+.task{border-radius:16px;padding:14px;gap:13px;margin-bottom:9px}
+.task.hc{border-inline-start:6px solid var(--ac)}
+.chk{width:28px;height:28px}
+.ttl{font-size:17px;font-weight:600;line-height:1.3}
+.done .body{opacity:.55}
+.meta{font-size:12.5px;margin-top:6px}
+.tag{border-radius:7px;padding:2px 8px;font-weight:600}
+.lk,.pg{border-radius:9px}
+.sec{display:flex;align-items:center;gap:10px;font-family:var(--fd);font-weight:400;font-size:16px;color:var(--text);margin:22px 4px 9px}
+.sec::after{content:"";flex:1;height:1px;background:var(--line)}
+.sec.late{color:var(--danger)}
+.empty{padding:56px 20px;line-height:1.7}
+.eo{width:64px;height:64px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-size:28px;margin:0 auto 14px}
+.empty b{color:var(--text);font-size:18px;font-family:var(--fd);font-weight:400}
+.fab{width:auto;height:56px;padding:0 24px;border-radius:99px;font-family:var(--fd);font-size:17px;display:flex;align-items:center;gap:8px;box-shadow:0 10px 28px -8px rgba(0,0,0,.5)}
+.fab b{font-weight:400;font-size:24px;line-height:1}
+.ov{background:rgba(10,12,18,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.sheet{border-radius:28px 28px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom,0px))}
+.sheet::before{content:"";display:block;width:42px;height:5px;border-radius:99px;background:var(--line);margin:0 auto 14px}
+.sheet h2{font-family:var(--fd);font-weight:400;font-size:22px;margin:0 2px 14px}
+.ov.show .sheet{animation:up .3s cubic-bezier(.2,.9,.25,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.f label{font-weight:600}
+.f input,.f select,.crow input{border-radius:12px;border:1.5px solid var(--line);padding:12px 13px}
+.f input:focus,.f select:focus,.crow input:focus{outline:0;border-color:var(--text)}
+.btn{border-radius:14px;padding:14px;font-weight:700}
+.opt.on{border-color:var(--text)}
+.toast{border-radius:14px;font-weight:600}
+button:focus-visible,a:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.ib2{width:40px;height:40px;border-radius:50%;border:0;background:var(--chip);color:var(--text);cursor:pointer;display:grid;place-items:center;padding:0;flex:none}
+.top{align-items:flex-start}
+.tb{margin-top:6px}
+.srow{margin-bottom:12px}
+.qa{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:620px;display:flex;gap:8px;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line);z-index:4}
+.qa input{flex:1;min-width:0;border-radius:99px;border:1.5px solid var(--line);background:var(--card);padding:0 18px;height:50px;font-size:16px}
+.qa input:focus{outline:0;border-color:var(--text)}
+.qb,.qm{flex:none;width:50px;height:50px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;padding:0}
+.qb{background:var(--text);color:var(--bg);font-size:26px}
+.qm{background:var(--chip);color:var(--text);font-size:20px}
+.toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+.toast{display:flex;align-items:center;white-space:nowrap}
+.toast.act{pointer-events:auto}
+.tu{margin-inline-start:14px;border:0;background:transparent;color:inherit;font-weight:800;text-decoration:underline;cursor:pointer;font-size:14px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;border:1.5px solid var(--line);background:var(--bg);color:var(--text);border-radius:12px;padding:10px 4px;font-weight:600;cursor:pointer;font-size:14px}
+.seg button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.f textarea{width:100%;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:12px 13px;font:inherit;resize:vertical}
+.f textarea:focus{outline:0;border-color:var(--text)}
+.nt{font-size:13.5px;color:var(--mute);margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.tag.pr1{background:hsl(42 95% 55%/.28);color:hsl(36 90% 26%)}
+.tag.pr2{background:hsl(0 80% 55%/.16);color:var(--danger)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tag.pr1{color:hsl(42 95% 76%)}}
+:root[data-theme="dark"] .tag.pr1{color:hsl(42 95% 76%)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:14px}
+.wkh{display:flex;gap:8px;margin-bottom:10px}
+.wkd{display:flex;gap:6px;margin-bottom:6px}
+.dc{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:8px 0;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;color:var(--text);font:inherit}
+.dc small{color:var(--mute);font-size:12px}
+.dc b{font-size:17px;font-weight:700}
+.dc span{font-size:11px;font-weight:700;min-height:14px;color:var(--mute)}
+.dc.td{border:2px solid var(--text)}
+.dc.sel{background:var(--text);color:var(--bg)}
+.dc.sel small,.dc.sel span{color:var(--bg)}
+.ib2.on{background:var(--text);color:var(--bg)}
+.sbars{display:flex;gap:8px;align-items:flex-end;height:82px;margin:6px 0}
+.sb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;font-size:12px;color:var(--mute)}
+.sb i{display:block;width:100%;max-width:26px;background:var(--text);border-radius:6px 6px 3px 3px;opacity:.85}
+.sb span{color:var(--text);font-weight:700;min-height:14px}
+h1{white-space:nowrap;font-size:clamp(30px,9vw,42px)}
+.top{gap:8px}
+.top>div:first-child{min-width:0}
+.ib2{width:38px;height:38px}
+.tb{gap:6px}
+/* ===== phone skin: candy colors, cute background, compact sizes ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+:root{--bg:#f3e8ff;--card:#fff;--text:#2b2342;--mute:#7d7595;--line:#eadff7;--accent:#7c5cff;--accent-t:#fff;--chip:#ece3ff;--danger:#e5484d;--g1:#7c5cff;--g2:#ff6fa5;
+--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cg opacity='.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='22' cy='26' r='5' fill='%23ffc8de'/%3E%3Cpath d='M104 18l3.5 8 8.5 1-6.5 5.5 2 8.5-7.5-4.5-7.5 4.5 2-8.5-6.5-5.5 8.5-1z' fill='%23ffe98a'/%3E%3Cpath d='M64 100c-7-8-17-1-11 7l11 11 11-11c6-8-4-15-11-7z' fill='%23ffb8d4'/%3E%3Ccircle cx='120' cy='104' r='4.5' fill='%23a9d8ff'/%3E%3Cpath d='M20 112h10M25 107v10' stroke='%23c6b4ff' stroke-width='3.5' fill='none'/%3E%3Cpath d='M66 46q5-7 10 0t10 0' stroke='%23a8e6c3' stroke-width='3.5' fill='none'/%3E%3Ccircle cx='132' cy='56' r='3' fill='%23ffd9a8'/%3E%3C/g%3E%3C/svg%3E")}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1530;--card:#2a2142;--text:#f2ecff;--mute:#a79bc9;--line:#3b3060;--accent:#9a82ff;--accent-t:#1b1530;--chip:#372c58;--danger:#ff7a80;
+--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cg opacity='.1' fill='%23fff' stroke-linecap='round'%3E%3Ccircle cx='22' cy='26' r='5'/%3E%3Cpath d='M104 18l3.5 8 8.5 1-6.5 5.5 2 8.5-7.5-4.5-7.5 4.5 2-8.5-6.5-5.5 8.5-1z'/%3E%3Ccircle cx='120' cy='104' r='4.5'/%3E%3Ccircle cx='132' cy='56' r='3'/%3E%3C/g%3E%3C/svg%3E")}}
+body{background:var(--pat) 0 0/190px,linear-gradient(180deg,#f3e8ff 0%,#ffe8f2 48%,#e4f3ff 100%) fixed;font-size:15px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{background:var(--pat) 0 0/190px,linear-gradient(180deg,#1d1535 0%,#2a1740 55%,#14213a 100%) fixed}}
+.wrap{padding:14px 12px 120px}
+.gr{font-size:14px;color:var(--mute);margin:2px 4px 0;font-weight:600}
+h1{font-size:clamp(28px,8.5vw,36px);margin:0 4px 4px;background:linear-gradient(135deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.sub{font-size:13.5px}
+.prog{height:7px;background:rgba(124,92,255,.15)}
+.prog i,.qb,.btn:not(.g),.dc.sel,.seg button.on,.ib2.on,.mnb,.mi.on{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border-color:transparent}
+.sb i{background:linear-gradient(180deg,var(--g2),var(--g1))}
+.chip{font-size:13px;padding:6px 12px;background:var(--chip);color:var(--text)}
+.chip.on{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff}
+.hc{--tint:hsl(var(--h) 90% 62%/.17);--tint2:hsl(var(--h) 90% 62%/.32)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hc{--tint:hsl(var(--h) 80% 60%/.16);--tint2:hsl(var(--h) 80% 60%/.30)}}
+.task{padding:10px 12px;gap:11px;margin-bottom:8px;border-radius:15px;border-color:var(--line);box-shadow:0 2px 10px -4px rgba(90,50,170,.25)}
+.task:not(.hc){border-inline-start:6px solid #cdbdff}
+.chk{width:25px;height:25px}
+.ttl{font-size:15.5px}
+.meta{font-size:12px;margin-top:5px}
+.tag{font-size:11.5px}
+.sec{font-size:14px;margin:16px 4px 7px;color:var(--accent)}
+.sec::after{background:linear-gradient(90deg,var(--line),transparent)}
+.sec.late{color:var(--danger)}
+.search,.sortb{background-color:var(--card)}
+.dc{background:var(--card)}
+.dc.td{border-color:var(--accent)}
+.qa{background:var(--bg);border-top:1px solid var(--line);gap:7px;padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+.qa input{height:44px;background:var(--card)}
+.qb,.qm{width:44px;height:44px}
+.qm{background:var(--chip);color:var(--text)}
+.toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+.sheet h2{font-size:19px}
+.f label{color:var(--mute)}
+.bar,.alert,.opt{background:var(--card)}
+.opt.on{border-color:var(--accent);background:var(--chip)}
+.empty .eo{background:linear-gradient(135deg,#ffd6e8,#d9ccff);font-size:30px}
+.mnb{width:42px;height:42px;border-radius:14px;box-shadow:0 6px 16px -6px rgba(124,92,255,.7)}
+.tb{position:relative}
+.popbg{position:fixed;inset:0;z-index:25;display:none}
+.pop{position:absolute;inset-inline-end:0;top:50px;z-index:30;min-width:220px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px;box-shadow:0 16px 40px -10px rgba(60,30,120,.45)}
+.mi{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:var(--text);padding:11px 12px;border-radius:12px;font:inherit;font-size:15px;cursor:pointer;text-align:start}
+.mi:active{background:var(--chip)}
+.mi.on{color:#fff}
+.tag.pr1{background:#ffe7a3;color:#7a5200}
+.tag.pr2{background:#ffd5d8;color:#b4232d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tag.pr1{background:#5a4a1f;color:#ffd987}:root:not([data-theme="light"]) .tag.pr2{background:#5a2330;color:#ff9aa2}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="hl"><div class="gr" id="gr"></div><h1 id="hd">המשימות שלי</h1></div><div class="tb"><button class="ib2 mnb" onclick="toggleMenu()" aria-label="תפריט"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><div class="popbg" id="popbg" onclick="toggleMenu()"></div><div class="pop" id="pop" style="display:none"><button class="mi" onclick="toggleMenu();toggleSearch()">🔍 חיפוש</button><button class="mi" id="wkb" onclick="toggleMenu();toggleWeek()">📅 תצוגת שבוע</button><button class="mi" id="sortb" onclick="toggleMenu();openSort()">⇅ מיון</button><button class="mi" onclick="toggleMenu();openCats()">🏷️ ניהול קטגוריות</button><button class="mi" onclick="toggleMenu();flt='arch';render()">📦 ארכיון</button><button class="mi" onclick="toggleMenu();cycleZoom()">🔎 גודל תצוגה</button><button class="mi" onclick="toggleMenu();openMe()">⚙️ הגדרות, גיבוי וסיכום</button></div></div></div>
+  <p class="sub" id="sub"></p>
+  <div class="prog"><i id="pgb"></i></div>
+  <div class="row" id="spaces" style="display:none"></div>
+  <div class="gbar" id="gbar" style="display:none"><div>👥 <span id="gm"></span></div><div>קוד הצטרפות: <b id="gc"></b></div><button class="chip" id="lv" onclick="leaveGrp()">יציאה מהקבוצה</button></div>
+  <button class="alert" id="alert" style="display:none"></button>
+  <div class="srow" id="srow" style="display:none"><input class="search" id="q" placeholder="חיפוש משימה..." oninput="render()"></div>
+  <div class="row" id="filters"></div>
+  <div class="row" id="cats"></div>
+  <div id="wk"></div>
+  <div id="lbar"></div>
+  <div id="list"></div>
+</div>
+<div class="qa"><input id="qi" placeholder="הוסף משימה..." maxlength="200" enterkeyhint="done" onkeydown="if(event.key==='Enter')quickAdd()"><button class="qb" onclick="quickAdd()" aria-label="הוספה">＋</button><button class="qm" onclick="openFormQ()" aria-label="עוד אפשרויות">⋯</button></div>
+
+<div class="ov" id="ov" onclick="if(event.target===this)closeForm()">
+  <div class="sheet">
+    <h2 id="fh">משימה חדשה</h2>
+    <div class="f"><label>מה צריך לעשות?</label><input id="ft" placeholder="למשל: לשלם חשבון חשמל"></div>
+    <div class="two">
+      <div class="f"><label>קטגוריה</label><select id="fc" onchange="if(this.value==='__new')newCat();else $('ncw').style.display='none'"></select></div>
+      <div class="f"><label>תאריך</label><input type="date" id="fd"></div>
+    </div>
+    <div class="f" id="ncw" style="display:none"><label>שם הקטגוריה החדשה</label><input id="nc" maxlength="30"></div>
+    <div class="f"><label>שעה (לא חובה)</label><input type="time" id="ftm"></div>
+    <div class="f"><label>חשיבות</label><div class="seg" id="fp"></div></div>
+    <div class="f"><label>חזרתיות</label>
+      <select id="fr"><option value="">חד־פעמית</option><option value="daily">כל יום</option><option value="weekly">כל שבוע</option><option value="monthly">כל חודש</option></select></div>
+    <div class="f"><label>קבצים וקישורים</label><div id="fl"></div><input id="ln" placeholder="שם לקובץ (לא חובה)" style="margin-bottom:6px"><div class="crow"><input id="lu" dir="ltr" inputmode="url" placeholder="הדבק קישור..." onkeydown="if(event.key==='Enter'){event.stopPropagation();addLink()}"><button class="btn" style="flex:none;padding:10px 16px" onclick="addLink()">הוספה</button></div></div>
+    <div class="f"><label>תתי-משימות</label><div id="fs"></div><div class="crow"><input id="su" maxlength="100" placeholder="הוסף פריט..." onkeydown="if(event.key==='Enter'){event.stopPropagation();event.preventDefault();addSub()}"><button class="btn" style="flex:none;padding:10px 16px" onclick="addSub()">הוספה</button></div></div>
+    <div class="f"><label>קבצים מהמכשיר</label><div id="ffl"></div><input type="file" id="ff" multiple accept="image/*,application/pdf,video/mp4,video/webm,.csv,.md,.json,.txt" style="display:none" onchange="pickFiles(this)"><button class="btn g" id="fbtn" style="width:100%" onclick="$('ff').click()">📎 העלאת קובץ</button><div class="sub" id="fnote" style="margin:6px 2px 0;font-size:12px;line-height:1.5"></div></div>
+    <div class="f"><label>הערות</label><textarea id="fnt" rows="3" maxlength="2000" placeholder="פרטים, כתובת, מספר הזמנה..."></textarea></div>
+    <div class="f" id="faw" style="display:none"><label>אחראי</label><select id="fa"></select></div>
+    <div class="f" id="fhw" style="display:none"><label>היסטוריה</label><div id="fh2" class="hist"></div>
+    </div>
+    <div class="btns">
+      <button class="btn" onclick="save()">שמירה</button>
+      <button class="btn d" id="del" onclick="del()">מחיקה</button>
+      <button class="btn g" onclick="closeForm()">ביטול</button>
+    </div>
+  </div>
+</div>
+<div class="ov" id="ov2" onclick="if(event.target===this)closeCats()"><div class="sheet"><h2>ניהול קטגוריות</h2><div id="cl"></div><div class="crow" style="margin-top:12px"><input id="na" maxlength="30" placeholder="קטגוריה חדשה..." onkeydown="if(event.key==='Enter')addCat()"><button class="btn" style="flex:none;padding:10px 16px" onclick="addCat()">הוספה</button></div><div class="btns"><button class="btn" onclick="closeCats()">סיום</button></div></div></div>
+<div class="ov" id="ov3" onclick="if(event.target===this)closeGrp()"><div class="sheet"><h2>קבוצה משותפת</h2><div class="f"><label>יצירת קבוצה חדשה</label><div class="crow"><input id="gn" maxlength="30" placeholder="שם הקבוצה, למשל: בית"><button class="btn" style="flex:none;padding:10px 16px" onclick="mkGroup()">יצירה</button></div></div><div class="f"><label>הצטרפות עם קוד</label><div class="crow"><input id="gj" maxlength="10" dir="ltr" placeholder="קוד"><button class="btn" style="flex:none;padding:10px 16px" onclick="joinGroup()">הצטרפות</button></div></div><div class="btns"><button class="btn g" onclick="closeGrp()">סגירה</button></div></div></div>
+<div class="ov" id="ov4" onclick="if(event.target===this)closeMe()"><div class="sheet"><h2>הגדרות וגיבוי</h2><p id="mn" style="font-size:18px;font-weight:700;margin:0 0 4px"></p><p id="ms" class="sub" style="margin:0 0 6px"></p><p class="sub" id="dbg" style="font-size:11px;opacity:.7;margin:0 0 12px"></p><div id="stt"></div>
+<p class="sub" style="margin:0 0 6px;font-weight:700">גיבוי וייבוא (<span id="bks"></span>)</p><div class="row" style="flex-wrap:wrap;overflow:visible;padding-bottom:6px"><button class="chip" onclick="exportJson()">⬇ גיבוי JSON</button><button class="chip" onclick="exportCsv()">⬇ CSV לאקסל או Sheets</button><button class="chip" onclick="fullFlag=false;$('imf').click()">⬆ ייבוא (מוסיף)</button><button class="chip" onclick="fullFlag=true;$('imf').click()">⬆ שחזור מלא</button><input type="file" id="imf" accept=".json,application/json" style="display:none" onchange="importFile(this)"></div><p class="sub" style="font-size:12px;margin:0 0 14px;line-height:1.5">הגיבוי כולל את המשימות, הקטגוריות והצבעים של המרחב הנוכחי. קבצים שהועלו למשימות לא נכללים, רק קישורים. ייבוא לא מוחק כלום ולא מכפיל משימות שכבר קיימות.</p>
+<p class="sub" style="margin:6px 0 6px;font-weight:700">גיבוי אוטומטי ל-GitHub (מאגר פרטי)</p>
+<div class="f" style="margin-bottom:8px"><input id="ghr" dir="ltr" placeholder="משתמש/מאגר" autocomplete="off" style="margin-bottom:6px"><input id="ght" type="password" dir="ltr" placeholder="טוקן (github_pat_...)" autocomplete="off"></div>
+<div class="row" style="flex-wrap:wrap;overflow:visible;padding-bottom:6px"><button class="chip" onclick="ghSave()">שמור ובדוק</button><button class="chip" onclick="ghBackup(true)">גבה עכשיו</button><button class="chip" onclick="ghList()">שחזור מגיבוי</button><button class="chip" id="ghoff" onclick="ghToggle()"></button><button class="chip" id="ghf" onclick="ghForget()"></button></div>
+<p class="sub" id="ghs" style="font-size:12px;margin:0 0 8px;line-height:1.5"></p><div id="ghl" style="margin-bottom:12px"></div>
+<div class="btns"><button class="btn" onclick="location.reload()">רענון</button><button class="btn g" onclick="closeMe()">סגירה</button></div></div></div>
+<div class="ov" id="ov5" onclick="if(event.target===this)closeSort()"><div class="sheet"><h2>מיון המשימות</h2><div id="so"></div><div class="btns"><button class="btn g" id="srev" onclick="revSort()"></button><button class="btn" onclick="closeSort()">סגירה</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+var PAL=[350,18,38,72,140,170,195,215,245,272,300,325],KEY='tasks-app-v1',S={tasks:[],cats:['בית','עבודה','קניות','אישי']},flt='open',cat='',edit=null;
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&Array.isArray(p.tasks)){S=p;if(!Array.isArray(S.cats))S.cats=['בית','עבודה','קניות','אישי']}}}catch(e){}
+if(!S.cc||typeof S.cc!=='object')S.cc={};
+S.cats.forEach(function(c){if(S.cc[c]==null)newHue(c)});
+persist();
+function persist(){if(!space||space==='me'){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}cloudSave();ghSchedule()}
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function iso(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(x<10?'0':'')+x}
+function today(){return iso(new Date())}
+function nextDate(d,r){var t=new Date(d+'T12:00:00');if(r==='daily')t.setDate(t.getDate()+1);else if(r==='weekly')t.setDate(t.getDate()+7);else{var day=t.getDate();t.setDate(1);t.setMonth(t.getMonth()+1);var last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();t.setDate(Math.min(day,last))}return iso(t)}
+function fmt(d){var t=today(),tm=nextDate(t,'daily');if(d===t)return 'היום';if(d===tm)return 'מחר';return new Date(d+'T12:00:00').toLocaleDateString('he-IL',{day:'numeric',month:'short'})}
+var RL={daily:'כל יום',weekly:'כל שבוע',monthly:'כל חודש'};
+function toast(m,undo){
+  var t=$('toast');t.textContent=m;
+  if(undo){var b=document.createElement('button');b.textContent='בטל';b.className='tu';b.onclick=function(){t.classList.remove('show');undo()};t.appendChild(b)}
+  t.classList.toggle('act',!!undo);t.classList.add('show');
+  clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('show')},undo?4500:1800)}
+
+function render(){
+  var q=$('q').value.trim().toLowerCase(),td=today();
+  var F=[['open','פתוחות'],['star','חשוב'],['late','באיחור'],['today','היום'],['week','השבוע'],['future','עתידיות'],['nodate','ללא תאריך'],['done','הושלמו'],['all','הכל'],['arch','ארכיון']];
+  if(space!=='me')F.splice(1,0,['mine','שלי']);
+  $('filters').innerHTML=F.map(function(f){var n=(f[0]==='late'||f[0]==='today'||f[0]==='week')?S.tasks.filter(function(t){return inFlt(t,f[0])}).length:0;return '<button class="chip'+(f[0]==='late'?' red':'')+(flt===f[0]?' on':'')+'" onclick="flt=\''+f[0]+'\';render()">'+f[1]+(n?' '+n:'')+'</button>'}).join('');
+  var nl=S.tasks.filter(function(t){return inFlt(t,'late')}).length,nt=S.tasks.filter(function(t){return inFlt(t,'today')}).length,al=$('alert'),pr=[];
+  if(nl)pr.push(nl+' באיחור');if(nt)pr.push(nt+' להיום');
+  al.style.display='none';
+  al.className='alert'+(nl?'':' soft');
+  al.textContent=(nl?'⚠ ':'📅 ')+pr.join(' · ');
+  al.onclick=function(){flt=nl?'late':'today';render()};
+  $('sortb').setAttribute('aria-label','מיון: '+SL[SORT.m]);
+  $('cats').innerHTML='<button class="chip'+(cat===''?' on':'')+'" onclick="cat=\'\';render()">כל הקטגוריות</button>'+'<button class="chip" onclick="openCats()" aria-label="ניהול קטגוריות">⚙</button>'+
+    S.cats.map(function(c,i){return '<button class="chip hc'+(cat===c?' on':'')+'" style="--h:'+hueOf(c)+'" onclick="cat=S.cats['+i+'];render()">'+esc(c)+'</button>'}).join('');
+  var L=S.tasks.filter(function(t){
+    if(flt==='arch'){if(!t.ar)return false}else if(t.ar)return false;
+    if(weekView&&!inWeek(t))return false;
+    if(flt==='open'&&t.done)return false;
+    if(flt==='done'&&!t.done)return false;
+    if(flt==='mine'&&(t.done||t.asg!==uid))return false;
+    if(!inFlt(t,flt))return false;
+    if(cat&&t.cat!==cat)return false;
+    if(q&&(t.t+' '+(t.nt||'')).toLowerCase().indexOf(q)<0)return false;
+    return true}).sort(function(a,b){
+      if(!weekView&&a.done!==b.done)return a.done?1:-1;
+      return cmpTasks(a,b)});
+  LASTL=L.map(function(t){return t.id});
+  var lastB='',showHd=(SORT.m==='smart'&&(flt==='open'||flt==='all'||flt==='future'||flt==='week'))||SORT.m==='cat'||weekView;
+  $('list').innerHTML=L.length?L.map(function(t){
+    var late=t.due&&!t.done&&t.due<td,hc=t.cat&&S.cats.indexOf(t.cat)>=0;if(t.asg)loadNames([t.asg]);if(t.cb)loadNames([t.cb]);
+    var hb='';if(showHd){var hh=hdr(t);if(hh.k!==lastB){lastB=hh.k;hb='<div class="sec'+(hh.k==='late'?' late':'')+'">'+esc(hh.l)+'</div>'}}return hb+'<div class="task'+(t.done?' done':'')+(hc?' hc':'')+'"'+(hc?' style="--h:'+hueOf(t.cat)+'"':'')+'><button class="chk" aria-label="סימון משימה" onclick="toggle(\''+t.id+'\')">'+(t.done?'✓':'')+'</button>'+
+    '<div class="body" onclick="openForm(\''+t.id+'\')"><div class="ttl">'+esc(t.t)+'</div>'+(t.nt?'<div class="nt">'+esc(t.nt)+'</div>':'')+'<div class="meta">'+(t.pr?'<span class="tag pr'+(t.pr>1?2:1)+'">'+(t.pr>1?'‼ דחוף':'★ חשוב')+'</span>':'')+
+    (t.cat?'<span class="tag">'+esc(t.cat)+'</span>':'')+
+    (t.due?'<span class="'+(late?'late':'')+'">'+(late?'⚠ ':'')+dlabel(t)+(t.tm?', '+t.tm:'')+'</span>':'')+
+    (t.rep?'<span>🔁 '+RL[t.rep]+'</span>':'')+(t.asg?'<span class="tag">👤 '+esc(nm(t.asg))+'</span>':'')+(t.done&&t.cb&&space!=='me'?'<span>✓ '+esc(nm(t.cb))+'</span>':'')+(t.sub&&t.sub.length?'<button class="pg" onclick="event.stopPropagation();expand(\''+t.id+'\')">☑ '+subDone(t)+'/'+t.sub.length+'</button>':'')+'</div>'+linksHtml(t)+filesHtml(t)+(EXP[t.id]&&t.sub&&t.sub.length?subsHtml(t):'')+'</div>'+(SORT.m==='manual'?mvHtml(t):'')+'</div>'}).join(''):
+    '<div class="empty"><div class="eo">✨</div><b>אין משימות כאן</b><br>לחץ על &quot;משימה חדשה&quot; כדי להתחיל</div>';
+  var open=S.tasks.filter(function(t){return !t.done}).length;
+  $('sub').textContent=!S.tasks.length?'בוא נתחיל: הוסף משימה ראשונה':open===0?'הכל הושלם, כל הכבוד!':open===1?'משימה אחת פתוחה':open+' משימות פתוחות';
+  var d0=new Date(),tot=S.tasks.filter(function(t){return !t.ar}).length,dn=S.tasks.filter(function(t){return t.done&&!t.ar}).length;
+  $('hd').textContent=d0.toLocaleDateString('he-IL',{weekday:'long'});
+  var hr=d0.getHours();$('gr').textContent=hr<5?'לילה טוב ✨':hr<11?'בוקר טוב ☀️':hr<17?'צהריים טובים 🌤️':hr<21?'ערב טוב 🌙':'לילה טוב ✨';
+  $('sub').textContent=d0.toLocaleDateString('he-IL',{day:'numeric',month:'long'})+', '+$('sub').textContent;
+  $('pgb').style.width=(tot?Math.round(dn/tot*100):0)+'%';
+  if(nl)$('sub').textContent+=', '+nl+' באיחור';
+  $('srow').style.display=(srchOn||$('q').value)?'':'none';
+  $('wk').innerHTML=weekView?weekBar():'';$('wkb').classList.toggle('on',weekView);
+  var nd=S.tasks.filter(function(t){return t.done&&!t.ar}).length,na=S.tasks.filter(function(t){return t.ar}).length;
+  $('lbar').innerHTML=(flt==='done'&&nd)?'<div class="bar"><span>'+nd+' הושלמו</span><button class="chip" onclick="archDone()">העבר לארכיון</button></div>':((flt==='arch'&&na)?'<div class="bar"><span>'+na+' בארכיון</span><button class="chip" id="purge" onclick="purgeArch()">מחק הכל</button></div>':'');
+}
+function toggle0(id){
+  var t=S.tasks.find(function(x){return x.id===id});if(!t)return;
+  if(t.rep&&!t.done){var nd=nextDate(t.due||today(),t.rep),n=0;while(nd<=today()&&n++<400)nd=nextDate(nd,t.rep);t.due=nd;H(t,'next',{t:nd});(t.sub||[]).forEach(function(x){x.done=false});toast('בוצע! המשימה הבאה: '+fmt(t.due))}
+  else{t.done=!t.done;if(t.done){t.cb=myId();t.dat=Date.now();H(t,'done')}else{t.cb='';t.ar=0;t.dat=0;H(t,'undone')}}
+  persist();render()}
+function fillCats(sel){$('fc').innerHTML='<option value="">ללא קטגוריה</option>'+S.cats.map(function(c){return '<option'+(c===sel?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'<option value="__new">+ קטגוריה חדשה...</option>'}
+function newCat(){$('ncw').style.display='';$('nc').value='';$('nc').focus()}
+function openForm(id){
+  edit=id||null;var t=id?S.tasks.find(function(x){return x.id===id}):null;
+  $('fh').textContent=t?'עריכת משימה':'משימה חדשה';
+  $('ft').value=t?t.t:'';$('fd').value=t?(t.due||''):'';$('fr').value=t?(t.rep||''):'';
+  $('ncw').style.display='none';formLinks=t&&t.links?t.links.slice():[];$('ln').value='';$('lu').value='';drawFL();fillCats(t?t.cat:(cat||''));formOpen=true;formTask=t;formSub=t&&t.sub?JSON.parse(JSON.stringify(t.sub)):[];$('su').value='';drawSub();$('fnt').value=(t&&t.nt)||'';$('ftm').value=(t&&t.tm)||'';formPr=(t&&t.pr)||0;drawPr();formFiles=t&&t.files?JSON.parse(JSON.stringify(t.files)):[];formNew=[];formSaved=false;drawFiles();fillAsg(t);drawHist(t);$('del').style.display=t?'':'none';
+  $('ov').classList.add('show');if(!t)setTimeout(function(){$('ft').focus()},50)}
+function closeForm(){formOpen=false;var fnw=formNew;formNew=[];if(!formSaved)delAssets(fnw);formSaved=false;$('ov').classList.remove('show')}
+function save(){
+  var title=$('ft').value.trim();if(!title){$('ft').focus();return}
+  if($('lu').value.trim()&&!addLink())return;
+  if($('su').value.trim())addSub();
+  var rep=$('fr').value,due=$('fd').value;if(rep&&!due)due=today();
+  var c=$('fc').value;if(c==='__new'){c=$('nc').value.trim();if(c&&S.cats.indexOf(c)<0){S.cats.push(c);newHue(c)}}
+  var o={t:title,cat:c,due:due,rep:rep,links:formLinks.slice(),sub:JSON.parse(JSON.stringify(formSub)),files:JSON.parse(JSON.stringify(formFiles)),pr:formPr,tm:$('ftm').value,nt:$('fnt').value.trim(),asg:space==='me'?'':$('fa').value};
+  if(edit){var t=S.tasks.find(function(x){return x.id===edit});delRemoved(t,o);diffHist(t,o);Object.assign(t,o)}
+  else{o.id=Date.now().toString(36);o.done=false;o.by=myId();o.at=Date.now();o.hist=[];H(o,'new');S.tasks.push(o)}
+  formSaved=true;persist();closeForm();render()}
+function del(){var b=$('del');if(!edit)return;if(!b.dataset.arm){b.dataset.arm='1';b.textContent='לחץ שוב למחיקה';setTimeout(function(){b.dataset.arm='';b.textContent='מחיקה'},2500);return}b.dataset.arm='';b.textContent='מחיקה';var dt=S.tasks.find(function(x){return x.id===edit});if(dt)delAssets((dt.files||[]).map(function(f){return f.id}));S.tasks=S.tasks.filter(function(x){return x.id!==edit});persist();closeForm();render();toast('המשימה נמחקה')}
+var delArm=-1,colorOpen=-1;
+function hueOf(c){return S.cc[c]!=null?S.cc[c]:220}
+function pickHue(){
+  var u=Object.keys(S.cc).map(function(k){return S.cc[k]}),f=PAL.filter(function(h){return u.indexOf(h)<0});
+  if(f.length)return f[Math.floor(Math.random()*f.length)];
+  var best=0,bd=-1;
+  for(var n=0;n<30;n++){var h=Math.floor(Math.random()*360),d=Math.min.apply(null,u.map(function(x){var a=Math.abs(x-h);return Math.min(a,360-a)}));if(d>bd){bd=d;best=h}}
+  return best}
+function newHue(c){S.cc[c]=pickHue();return S.cc[c]}
+function palette(i){
+  var c=S.cats[i],h=hueOf(c);
+  return '<div class="pal">'+PAL.map(function(p){return '<button class="sw hc'+(p===h?' cur':'')+'" style="--h:'+p+'" onclick="setHue('+i+','+p+')" aria-label="צבע"></button>'}).join('')+
+  '<button class="ib" onclick="randHue('+i+')" aria-label="צבע אקראי">🎲</button>'+
+  '<input type="range" class="hue" min="0" max="359" value="'+h+'" oninput="liveHue('+i+',this.value)" aria-label="גוון"></div>'}
+function setHue(i,h){S.cc[S.cats[i]]=h;persist();drawCats()}
+function randHue(i){var c=S.cats[i],old=S.cc[c],h,k=0;delete S.cc[c];do{h=pickHue()}while(h===old&&k++<8);S.cc[c]=h;persist();drawCats()}
+function liveHue(i,v){S.cc[S.cats[i]]=+v;persist();var el=$('sw'+i);if(el)el.style.setProperty('--h',v)}
+function openCats(){delArm=-1;colorOpen=-1;drawCats();$('ov2').classList.add('show')}
+function closeCats(){$('ov2').classList.remove('show');render()}
+function drawCats(){
+  $('cl').innerHTML=S.cats.length?S.cats.map(function(c,i){
+    var n=S.tasks.filter(function(t){return t.cat===c}).length,a=delArm===i;
+    return '<div class="citem"><div class="crow"><button class="sw hc" id="sw'+i+'" style="--h:'+hueOf(c)+'" onclick="colorOpen=colorOpen==='+i+'?-1:'+i+';drawCats()" aria-label="צבע"></button><input value="'+esc(c)+'" maxlength="30" onchange="renCat('+i+',this)" aria-label="שם קטגוריה"><span class="cnt">'+n+'</span>'+
+    '<button class="ib"'+(i?'':' disabled')+' onclick="mvCat('+i+',-1)" aria-label="הזזה למעלה">▲</button>'+
+    '<button class="ib"'+(i<S.cats.length-1?'':' disabled')+' onclick="mvCat('+i+',1)" aria-label="הזזה למטה">▼</button>'+
+    '<button class="ib x'+(a?' arm':'')+'" onclick="delCat('+i+')" aria-label="מחיקה">'+(a?'למחוק?':'✕')+'</button></div>'+(colorOpen===i?palette(i):'')+'</div>'}).join(''):'<div class="empty">אין קטגוריות</div>'}
+function renCat(i,el){
+  var n=el.value.trim(),old=S.cats[i];
+  if(n===old)return;
+  if(!n||S.cats.indexOf(n)>=0){el.value=old;toast(n?'הקטגוריה כבר קיימת':'השם לא יכול להיות ריק');return}
+  S.tasks.forEach(function(t){if(t.cat===old)t.cat=n});
+  if(cat===old)cat=n;
+  S.cc[n]=S.cc[old];delete S.cc[old];S.cats[i]=n;persist();drawCats()}
+function mvCat(i,d){var j=i+d;if(j<0||j>=S.cats.length)return;var x=S.cats[i];S.cats[i]=S.cats[j];S.cats[j]=x;delArm=-1;persist();drawCats()}
+function delCat(i){
+  if(delArm!==i){delArm=i;drawCats();setTimeout(function(){if(delArm===i){delArm=-1;drawCats()}},2500);return}
+  var name=S.cats[i],n=0;
+  S.tasks.forEach(function(t){if(t.cat===name){t.cat='';n++}});
+  if(cat===name)cat='';
+  delete S.cc[name];S.cats.splice(i,1);delArm=-1;persist();drawCats();
+  toast(n?'הקטגוריה נמחקה, '+n+' משימות נשארו ללא קטגוריה':'הקטגוריה נמחקה')}
+function addCat(){var el=$('na'),n=el.value.trim();if(!n)return;if(S.cats.indexOf(n)>=0){toast('הקטגוריה כבר קיימת');return}S.cats.push(n);newHue(n);el.value='';persist();drawCats()}
+var formLinks=[];
+function ends(p,a){return a.some(function(e){return p.slice(-e.length)===e})}
+function linkInfo(u){
+  var h='',p='';
+  try{var x=new URL(u);h=x.hostname.indexOf('www.')===0?x.hostname.slice(4):x.hostname;p=x.pathname.toLowerCase()}catch(e){}
+  if(h==='docs.google.com'){
+    if(p.indexOf('/spreadsheets')===0)return['📊','Google Sheets'];
+    if(p.indexOf('/document')===0)return['📝','Google Docs'];
+    if(p.indexOf('/presentation')===0)return['📽️','Google Slides'];
+    if(p.indexOf('/forms')===0)return['📋','Google Forms']}
+  if(h==='drive.google.com')return['📁','Google Drive'];
+  if(ends(p,['.xlsx','.xls','.csv']))return['📊',h];
+  if(ends(p,['.docx','.doc']))return['📝',h];
+  if(ends(p,['.pdf']))return['📄',h];
+  return['🔗',h||u]}
+function addLink(){
+  var u=$('lu').value.trim(),n=$('ln').value.trim();
+  if(!u)return false;
+  var lo=u.toLowerCase();
+  if(lo.indexOf('http://')!==0&&lo.indexOf('https://')!==0)u='https://'+u;
+  try{var x=new URL(u);if((x.protocol!=='http:'&&x.protocol!=='https:')||x.hostname.indexOf('.')<0)throw 0}catch(e){toast('הקישור לא נראה תקין');return false}
+  formLinks.push({u:u,n:n});$('lu').value='';$('ln').value='';drawFL();return true}
+function rmLink(i){formLinks.splice(i,1);drawFL()}
+function drawFL(){$('fl').innerHTML=formLinks.map(function(l,i){var k=linkInfo(l.u);return '<div class="li"><span>'+k[0]+' '+esc(l.n||k[1])+'</span><button class="ib x" onclick="rmLink('+i+')" aria-label="הסרה">✕</button></div>'}).join('')}
+function linksHtml(t){
+  if(!t.links||!t.links.length)return '';
+  return '<div class="lnks">'+t.links.map(function(l){var k=linkInfo(l.u);return '<a class="lk" href="'+esc(l.u)+'" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">'+k[0]+' '+esc(l.n||k[1])+'</a>'}).join('')+'</div>'}
+var meInfo=null,space='me',dbh=null,uid=null,meRef=null,userNS=null,groups={},rawMe=null,known={},knownMeta='',sendT=0,Q={},SENDING={},want=null,firstMe=true,cloudOK=false,lvArm=false;
+function tobj(a){var m={};a.forEach(function(t){m[t.id]=t});return m}
+function snapKnown(){known={};S.tasks.forEach(function(t){known[t.id]=JSON.stringify(t)});knownMeta=JSON.stringify([S.cats,S.cc])}
+function fromDoc(d){
+  d=JSON.parse(JSON.stringify(d));
+  var tm=d.tasks||{},arr=[];
+  Object.keys(tm).forEach(function(k){var t=tm[k];if(t&&!t.del&&t.id&&t.t!==undefined)arr.push(t)});
+  S={tasks:arr,cats:Array.isArray(d.cats)?d.cats:[],cc:d.cc||{}};
+  snapKnown()}
+function spaceRef(){if(!dbh)return null;return space==='me'?meRef:dbh.doc('groups/'+space)}
+function cloudSave(){if(!spaceRef())return;clearTimeout(sendT);sendT=setTimeout(function(){sendT=0;flushNow()},350)}
+function flushNow(){
+  var ref=spaceRef();if(!ref)return;
+  var q=Q[ref.path]||(Q[ref.path]={ref:ref,t:{},meta:false}),ids={},n=0;
+  S.tasks.forEach(function(t){ids[t.id]=1;var j=JSON.stringify(t);if(known[t.id]!==j){q.t[t.id]=t;known[t.id]=j;n++}});
+  Object.keys(known).forEach(function(id){if(!ids[id]){q.t[id]={id:id,del:true};delete known[id];n++}});
+  var mj=JSON.stringify([S.cats,S.cc]);
+  if(mj!==knownMeta){knownMeta=mj;q.meta=true;q.cats=S.cats;q.cc=S.cc;n++}
+  if(!n&&!Object.keys(q.t).length&&!q.meta){delete Q[ref.path];return}
+  sendDoc(ref.path)}
+function sendDoc(p){
+  if(SENDING[p]||!Q[p])return;
+  var q=Q[p];delete Q[p];SENDING[p]=1;
+  var b={};if(Object.keys(q.t).length)b.tasks=q.t;if(q.meta){b.cats=q.cats;b.cc=q.cc}
+  q.ref.update(b).catch(function(e){if(e&&e.code==='invalid_argument')return q.ref.set(b);throw e})
+  .catch(function(){known={};toast('השמירה בענן נכשלה, בדוק הרשאות')})
+  .then(function(){SENDING[p]=0;if(Q[p])sendDoc(p);else applyCloud()})}
+function busyNow(){return Object.keys(SENDING).some(function(k){return SENDING[k]})}
+function applyCloud(force){
+  if(!force&&(sendT||busyNow()))return;
+  var d=space==='me'?rawMe:groups[space];
+  if(!d)return;
+  fromDoc(d);autoArch();render();drawSpaces()}
+async function initCloud(){
+  try{
+    if(!window.claude||!claude.use)return;
+    var u=await claude.use('user'),d=await claude.use('db');
+    uid=u?await u.id():null;
+    if(!d||!u||!uid){toast('סנכרון לענן לא זמין כאן, המשימות נשמרות במכשיר בלבד');return}
+    try{var lu=localStorage.getItem(KEY+'-uid');if(lu&&lu!==uid){S={tasks:[],cats:['בית','עבודה','קניות','אישי'],cc:{}};S.cats.forEach(function(c){newHue(c)});snapKnown();render()}localStorage.setItem(KEY+'-uid',uid)}catch(e){}
+    dbh=d;userNS=u;meRef=d.doc('data/users/'+uid+'/main');cloudOK=true;
+    u.me().then(function(m){meInfo=m;drawAv()}).catch(function(){});
+    claude.use('assets').then(function(a){assetsNS=a;drawFiles()}).catch(function(){});
+    meRef.onSnapshot(function(s){
+      if(!s.exists){
+        if(s.metadata.fromCache)return;
+        firstMe=false;rawMe={tasks:tobj(S.tasks),cats:S.cats,cc:S.cc};
+        meRef.set(rawMe).catch(function(){toast('אין הרשאה לשמור בענן')});
+        applyCloud(true);return}
+      var data=JSON.parse(JSON.stringify(s.data()));
+      var first=firstMe&&!s.metadata.fromCache;
+      if(first){
+        firstMe=false;
+        var tm=data.tasks||{},up={},n=0,nc=Array.isArray(data.cats)?data.cats:[],ca={};
+        S.tasks.forEach(function(t){if(!tm[t.id]){up[t.id]=t;tm[t.id]=t;n++}});
+        S.cats.forEach(function(c){if(nc.indexOf(c)<0){nc.push(c);ca[c]=hueOf(c);n++}});
+        if(n){data.tasks=tm;data.cats=nc;data.cc=Object.assign({},data.cc,ca);meRef.update({tasks:up,cats:nc,cc:ca}).catch(function(){})}}
+      rawMe=data;applyCloud(first)},function(){});
+    d.collection('groups').where('members','array-contains',uid).onSnapshot(function(q){
+      groups={};q.docs.forEach(function(x){groups[x.id]=x.data()});
+      if(want&&groups[want]){space=want;want=null;applyCloud(true)}
+      else if(space!=='me'&&!groups[space]){space='me';applyCloud(true)}
+      else applyCloud();
+      drawSpaces()},function(){});
+    drawSpaces();
+  }catch(e){}}
+var NM={},formOpen=false,formTask=null;
+function myId(){return uid||''}
+function nm(id){if(!id||id===uid)return 'אני';return NM[id]||'…'}
+function loadNames(ids){
+  if(!userNS)return;
+  var need=ids.filter(function(i){return i&&i!==uid&&NM[i]===undefined});
+  if(!need.length)return;
+  need.forEach(function(i){NM[i]=null});
+  userNS.profiles(need).then(function(ps){need.forEach(function(i){var p=ps[i];NM[i]=p?(p.name||'משתמש'):'משתמש'});namesReady()}).catch(function(){})}
+function namesReady(){render();if(formOpen&&formTask){var cur=$('fa').value;fillAsg(formTask,cur);drawHist(formTask)}}
+function H(t,a,d){(t.hist=t.hist||[]).push({a:a,u:myId(),ts:Date.now(),d:d||''});if(t.hist.length>100)t.hist.shift()}
+function diffHist(t,n){
+  if(t.t!==n.t)H(t,'ren',{f:t.t,t:n.t});
+  if((t.cat||'')!==(n.cat||''))H(t,'cat',{f:t.cat||'',t:n.cat||''});
+  if((t.due||'')!==(n.due||''))H(t,'due',{f:t.due||'',t:n.due||''});
+  if((t.rep||'')!==(n.rep||''))H(t,'rep',{t:n.rep||''});
+  if((t.asg||'')!==(n.asg||''))H(t,'asg',{f:t.asg||'',t:n.asg||''});
+  if(JSON.stringify(t.links||[])!==JSON.stringify(n.links||[]))H(t,'lnk',{t:(n.links||[]).length});
+  var os=t.sub||[],ns=n.sub||[];
+  ns.forEach(function(x){var y=os.find(function(z){return z.id===x.id});if(!y)H(t,'sadd',{t:x.t});else if(y.done!==x.done)H(t,x.done?'sdone':'sundo',{t:x.t})});
+  os.forEach(function(y){if(!ns.some(function(x){return x.id===y.id}))H(t,'sdel',{t:y.t})});
+  if((t.pr||0)!==(n.pr||0))H(t,'pri',{t:n.pr||0});
+  if((t.nt||'')!==(n.nt||''))H(t,'note');
+  if((t.tm||'')!==(n.tm||''))H(t,'time',{t:n.tm||''});
+  var of=t.files||[],nf=n.files||[];
+  nf.forEach(function(x){if(!of.some(function(y){return y.id===x.id}))H(t,'fadd',{t:x.n})});
+  of.forEach(function(y){if(!nf.some(function(x){return x.id===y.id}))H(t,'fdel',{t:y.n})})}
+function fillAsg(t,sel){
+  var g=space!=='me'&&groups[space];
+  $('faw').style.display=g?'':'none';
+  if(!g)return;
+  var mem=g.members||[],cur=sel!==undefined?sel:((t&&t.asg)||'');
+  loadNames(mem);
+  $('fa').innerHTML='<option value="">ללא</option>'+mem.map(function(m){return '<option value="'+esc(m)+'"'+(m===cur?' selected':'')+'>'+esc(nm(m))+'</option>'}).join('');
+  $('fa').value=cur}
+function ago(ts){
+  var m=Math.floor((Date.now()-ts)/60000);
+  if(m<1)return 'עכשיו';if(m===1)return 'לפני דקה';if(m<60)return 'לפני '+m+' דקות';
+  var h=Math.floor(m/60);if(h===1)return 'לפני שעה';if(h<24)return 'לפני '+h+' שעות';
+  return new Date(ts).toLocaleString('he-IL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+function histText(x){
+  var d=x.d||{};
+  switch(x.a){
+    case 'new':return 'יצירת המשימה';
+    case 'ren':return 'שינוי שם מ"'+d.f+'" ל"'+d.t+'"';
+    case 'done':return 'סיום המשימה';
+    case 'undone':return 'ביטול סימון הסיום';
+    case 'next':return 'סיום, המשך: '+(d.t?fmt(d.t):'');
+    case 'asg':return d.t?'שיוך: '+nm(d.t):'הסרת השיוך';
+    case 'cat':return d.t?'שינוי קטגוריה ל'+d.t:'הסרת הקטגוריה';
+    case 'due':return d.t?'שינוי תאריך: '+fmt(d.t):'הסרת התאריך';
+    case 'rep':return d.t?'שינוי חזרתיות: '+RL[d.t]:'ביטול חזרתיות';
+    case 'sadd':return 'הוספת פריט: '+d.t;
+    case 'sdone':return 'סימון פריט: '+d.t;
+    case 'sundo':return 'ביטול סימון פריט: '+d.t;
+    case 'sdel':return 'הסרת פריט: '+d.t;
+    case 'fadd':return 'הוספת קובץ: '+d.t;
+    case 'fdel':return 'הסרת קובץ: '+d.t;
+    case 'imp':return 'יובאה מגיבוי';
+    case 'pri':return 'שינוי חשיבות: '+['רגילה','חשובה','דחופה'][d.t||0];
+    case 'note':return 'עדכון הערות';
+    case 'time':return d.t?'שינוי שעה: '+d.t:'הסרת השעה';
+    case 'lnk':return 'עדכון קבצים מצורפים ('+d.t+')';
+    default:return String(x.a)}}
+function drawHist(t){
+  $('fhw').style.display=t?'':'none';
+  if(!t)return;
+  var h=t.hist||[],ids=[];
+  h.forEach(function(x){ids.push(x.u);if(x.a==='asg'&&x.d){ids.push(x.d.f,x.d.t)}});
+  loadNames(ids);
+  $('fh2').innerHTML=h.length?h.slice().reverse().map(function(x){return '<div class="hi"><b>'+esc(nm(x.u))+'</b> · '+esc(ago(x.ts))+'<div>'+esc(histText(x))+'</div></div>'}).join(''):'<div class="hi">אין עדיין היסטוריה למשימה הזו</div>'}
+var BO={late:0,today:1,tomorrow:2,week:3,later:4,nodate:5,done:6};
+var BL={late:'⚠ באיחור',today:'היום',tomorrow:'מחר',week:'השבוע הקרוב',later:'בהמשך',nodate:'ללא תאריך',done:'הושלמו'};
+function addDays(d,n){for(var i=0;i<n;i++)d=nextDate(d,'daily');return d}
+function bk(t){
+  if(t.done)return 'done';
+  if(!t.due)return 'nodate';
+  var td=today();
+  if(t.due<td)return 'late';
+  if(t.due===td)return 'today';
+  if(t.due===addDays(td,1))return 'tomorrow';
+  if(t.due<=addDays(td,6))return 'week';
+  return 'later'}
+function inFlt(t,f){
+  var td=today();
+  if(f==='late')return !t.done&&!!t.due&&t.due<td;
+  if(f==='today')return !t.done&&t.due===td;
+  if(f==='week')return !t.done&&!!t.due&&t.due>=td&&t.due<=addDays(td,6);
+  if(f==='future')return !t.done&&!!t.due&&t.due>td;
+  if(f==='star')return !t.done&&(t.pr||0)>0;
+  if(f==='arch')return !!t.ar;
+  if(f==='nodate')return !t.done&&!t.due;
+  if(f==='open')return !t.done;
+  if(f==='done')return !!t.done;
+  if(f==='mine')return !t.done&&t.asg===uid;
+  return true}
+function dlabel(t){
+  var d=t.due,diff=Math.round((new Date(d+'T12:00:00')-new Date(today()+'T12:00:00'))/864e5);
+  if(!t.done&&diff<0)return diff===-1?'אתמול':'באיחור '+(-diff)+' ימים';
+  if(diff===0)return 'היום';
+  if(diff===1)return 'מחר';
+  if(diff>1&&diff<7)return new Date(d+'T12:00:00').toLocaleDateString('he-IL',{weekday:'long'});
+  return fmt(d)}
+var formSub=[],EXP={};
+function newSid(){return Math.random().toString(36).slice(2,8)}
+function subDone(t){return (t.sub||[]).filter(function(x){return x.done}).length}
+function expand(id){EXP[id]=!EXP[id];render()}
+function subsHtml(t){return '<div class="subs">'+t.sub.map(function(x){return '<div class="sr'+(x.done?' d':'')+'" onclick="event.stopPropagation();tgSubCard(\''+t.id+'\',\''+x.id+'\')"><span class="sc'+(x.done?' on':'')+'">'+(x.done?'✓':'')+'</span><span>'+esc(x.t)+'</span></div>'}).join('')+'</div>'}
+function tgSubCard(tid,sidv){
+  var t=S.tasks.find(function(x){return x.id===tid});if(!t)return;
+  var s=(t.sub||[]).find(function(x){return x.id===sidv});if(!s)return;
+  s.done=!s.done;H(t,s.done?'sdone':'sundo',{t:s.t});persist();render()}
+function addSub(){var el=$('su'),v=el.value.trim();if(!v)return;formSub.push({id:newSid(),t:v,done:false});el.value='';drawSub();el.focus()}
+function tgSub(i){formSub[i].done=!formSub[i].done;drawSub()}
+function rmSub(i){formSub.splice(i,1);drawSub()}
+function drawSub(){$('fs').innerHTML=formSub.map(function(x,i){return '<div class="li"><button class="sc'+(x.done?' on':'')+'" onclick="tgSub('+i+')" aria-label="סימון פריט">'+(x.done?'✓':'')+'</button><span class="'+(x.done?'dn':'')+'">'+esc(x.t)+'</span><button class="ib x" onclick="rmSub('+i+')" aria-label="הסרה">✕</button></div>'}).join('')}
+var SORT={m:'smart',r:false},LASTL=[];
+try{var sv=JSON.parse(localStorage.getItem('tasks-sort-v1')||'null');if(sv&&sv.m)SORT=sv}catch(e){}
+var SL={smart:'זמן',alpha:'א-ב',due:'תאריך סיום',created:'תאריך פתיחה',cat:'קטגוריה',pri:'חשיבות',manual:'ידני'};
+var SO=[['smart','לפי זמן','מחולק לאיחור, היום, מחר ועוד'],['alpha','לפי א-ב','לפי שם המשימה'],['due','לפי תאריך סיום','התאריך הקרוב ראשון'],['created','לפי תאריך פתיחה','החדשות ראשונות'],['cat','לפי קטגוריה','מקובץ לפי סדר הקטגוריות'],['pri','לפי חשיבות','דחופות וחשובות ראשונות'],['manual','סידור ידני','חצים להזזה בכל כרטיס']];
+function ct(t){return t.at||parseInt(t.id,36)||0}
+function ordOf(t){return t.ord!=null?t.ord:1e9+ct(t)/1e6}
+function catIdx(t){var i=S.cats.indexOf(t.cat);return i<0?999:i}
+function cmpTasks(a,b){
+  if(weekView)return dkey(a).localeCompare(dkey(b));
+  var m=SORT.m,dir=SORT.r?-1:1,r=0;
+  if(m==='smart')return (BO[bk(a)]-BO[bk(b)])||((b.pr||0)-(a.pr||0))||dkey(a).localeCompare(dkey(b));
+  if(m==='manual')return ordOf(a)-ordOf(b);
+  if(m==='alpha')r=a.t.localeCompare(b.t,'he');
+  else if(m==='due'){if(!a.due&&!b.due)r=0;else if(!a.due)return 1;else if(!b.due)return -1;else r=dkey(a).localeCompare(dkey(b))}
+  else if(m==='created')r=ct(b)-ct(a);
+  else if(m==='pri'){r=(b.pr||0)-(a.pr||0);if(!r)r=dkey(a).localeCompare(dkey(b))}
+  else if(m==='cat'){r=catIdx(a)-catIdx(b);if(!r)r=dkey(a).localeCompare(dkey(b))}
+  return r*dir}
+function hdr(t){
+  if(weekView){var k=(!t.done&&t.due<today())?'late':t.due;return{k:k,l:k==='late'?'⚠ באיחור':dayLabel(k)}}
+  if(SORT.m==='cat')return t.done?{k:'\u0001done',l:'הושלמו'}:{k:'c:'+(t.cat||''),l:t.cat||'ללא קטגוריה'};
+  var b=bk(t);return{k:b,l:BL[b]}}
+function mvHtml(t){return '<div class="mv"><button aria-label="הזז למעלה" onclick="event.stopPropagation();mvTask(\''+t.id+'\',-1)">▲</button><button aria-label="הזז למטה" onclick="event.stopPropagation();mvTask(\''+t.id+'\',1)">▼</button></div>'}
+function mvTask(id,d){
+  var i=LASTL.indexOf(id),j=i+d;
+  if(i<0||j<0||j>=LASTL.length)return;
+  S.tasks.slice().sort(function(a,b){return ordOf(a)-ordOf(b)}).forEach(function(t,k){t.ord=k});
+  var a=S.tasks.find(function(x){return x.id===LASTL[i]}),b=S.tasks.find(function(x){return x.id===LASTL[j]});
+  if(!a||!b)return;
+  var x=a.ord;a.ord=b.ord;b.ord=x;persist();render()}
+function saveSort(){try{localStorage.setItem('tasks-sort-v1',JSON.stringify(SORT))}catch(e){}}
+function drawSort(){
+  $('so').innerHTML=SO.map(function(o){return '<button class="opt'+(SORT.m===o[0]?' on':'')+'" onclick="setSort(\''+o[0]+'\')"><span>'+o[1]+'<small>'+o[2]+'</small></span><span>'+(SORT.m===o[0]?'✓':'')+'</span></button>'}).join('');
+  var rv=$('srev'),can=SORT.m!=='smart'&&SORT.m!=='manual';
+  rv.style.display=can?'':'none';
+  rv.textContent=SORT.r?'↺ סדר רגיל':'⇅ הפוך סדר'}
+function setSort(m){SORT.m=m;saveSort();drawSort();render()}
+function revSort(){SORT.r=!SORT.r;saveSort();drawSort();render()}
+function openSort(){drawSort();$('ov5').classList.add('show')}
+function closeSort(){$('ov5').classList.remove('show')}
+var assetsNS=null,formFiles=[],formNew=[],formSaved=false;
+function ftype(f){
+  var n=(f.name||'').toLowerCase(),e=n.slice(n.lastIndexOf('.')+1);
+  var m={csv:'text/csv',md:'text/markdown',json:'application/json',txt:'text/plain'};
+  return m[e]||String(f.type||'').split(';')[0]}
+function fIcon(f){var t=f.ty||'';return t.indexOf('image/')===0?'🖼️':t==='application/pdf'?'📄':t.indexOf('video/')===0?'🎬':'📑'}
+function fsz(b){return b>=1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round((b||0)/1024))+' KB'}
+function upErr(e,name){
+  var c=e&&e.code;
+  if(c==='too_large')return 'הקובץ גדול מדי (עד 20MB): '+name;
+  if(c==='unsupported_type')return 'סוג קובץ לא נתמך: '+name;
+  if(c==='quota_or_state')return 'אין מקום אחסון נוסף בדף';
+  if(c==='rate_limited')return 'יותר מדי פעולות, נסה שוב עוד רגע';
+  if(c==='not_granted'||c==='capability_disabled'||c==='capability_removed')return 'אין הרשאת העלאה';
+  return 'ההעלאה נכשלה: '+name}
+function delAssets(ids){if(!assetsNS)return;ids.forEach(function(id){assetsNS.delete(id).catch(function(){})})}
+function delRemoved(t,o){var keep={};(o.files||[]).forEach(function(f){keep[f.id]=1});delAssets((t.files||[]).filter(function(f){return !keep[f.id]}).map(function(f){return f.id}))}
+async function pickFiles(inp){
+  var fs=Array.prototype.slice.call(inp.files||[]);inp.value='';
+  if(!assetsNS||!fs.length)return;
+  var b=$('fbtn');b.disabled=true;
+  for(var i=0;i<fs.length;i++){
+    var f=fs[i];b.textContent='מעלה '+(i+1)+'/'+fs.length+'...';
+    try{var r=await assetsNS.upload(f,{type:ftype(f)});formFiles.push({id:r.id,n:f.name,ty:r.contentType,sz:r.sizeBytes});formNew.push(r.id)}
+    catch(e){toast(upErr(e,f.name))}}
+  b.disabled=false;b.textContent='📎 העלאת קובץ';drawFiles()}
+function rmFile(i){formFiles.splice(i,1);drawFiles()}
+function drawFiles(){
+  var can=!!assetsNS;
+  $('fbtn').style.display=can?'':'none';
+  $('fnote').textContent=can?'תמונות, PDF, וידאו, CSV, טקסט ו-JSON, עד 20MB לקובץ. לקבצי Excel או Word צרף קישור לדרייב.':'העלאת קבצים מהמכשיר זמינה רק למי שיש לו הרשאת עריכה בדף. אפשר לצרף קישור לדרייב בשדה שלמעלה.';
+  $('ffl').innerHTML=formFiles.map(function(f,i){return '<div class="li"><span>'+fIcon(f)+' '+esc(f.n)+' <small style="color:var(--mute)">'+fsz(f.sz)+'</small></span><button class="ib x" onclick="rmFile('+i+')" aria-label="הסרה">✕</button></div>'}).join('')}
+function filesHtml(t){
+  if(!t.files||!t.files.length)return '';
+  return '<div class="lnks">'+t.files.map(function(f){return '<a class="lk" href="/_blob/'+esc(f.id)+'" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">'+fIcon(f)+' '+esc(f.n)+'</a>'}).join('')+'</div>'}
+function bkLabel(){$('bks').textContent=space==='me'?'אישי':((groups[space]&&groups[space].name)||'קבוצה')}
+function dlLocal(name,data){
+  var b=new Blob([data],{type:/\.csv$/.test(name)?'text/csv;charset=utf-8':'application/json;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');
+  a.href=u;a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(u)},500);toast('הקובץ נשמר בהורדות')}
+function saveFile(name,data){
+  if(!window.claude||!claude.use){dlLocal(name,data);return}
+  claude.use('downloads').then(function(d){
+    if(!d){toast('הורדת קבצים לא זמינה כאן');return}
+    return d.save({filename:name,data:data}).then(function(){toast('הקובץ נשמר')})
+  }).catch(function(e){if(!e||e.code!=='declined')toast('השמירה נכשלה')})}
+function exportJson(){saveFile('tasks-backup-'+today()+'.json',JSON.stringify({v:1,app:'tasks',exported:new Date().toISOString(),cats:S.cats,cc:S.cc,tasks:S.tasks},null,1))}
+function csvCell(v){v=String(v==null?'':v);return '"'+v.replace(/"/g,'""')+'"'}
+function exportCsv(){
+  var rows=[['כותרת','קטגוריה','תאריך יעד','חזרתיות','בוצע','פריטי רשימה','קישורים','חשיבות','הערות']];
+  S.tasks.forEach(function(t){rows.push([t.t,t.cat||'',t.due||'',t.rep?RL[t.rep]:'',t.done?'כן':'לא',(t.sub||[]).map(function(x){return (x.done?'[x] ':'[ ] ')+x.t}).join(' | '),(t.links||[]).map(function(l){return l.u}).join(' | '),['','חשובה','דחופה'][t.pr||0],t.nt||''])});
+  saveFile('tasks-'+today()+'.csv','\uFEFF'+rows.map(function(r){return r.map(csvCell).join(',')}).join('\r\n'))}
+function importFile(inp){
+  var f=inp.files&&inp.files[0];inp.value='';
+  if(!f)return;
+  if(f.size>5*1048576){toast('הקובץ גדול מדי');return}
+  var r=new FileReader();
+  r.onload=function(){var d;try{d=JSON.parse(r.result)}catch(e){toast('הקובץ לא תקין');return}if(fullFlag){fullFlag=false;restoreFull(d)}else doImport(d)};
+  r.onerror=function(){toast('לא הצלחתי לקרוא את הקובץ')};
+  r.readAsText(f)}
+function doImport(d){
+  var arr=Array.isArray(d)?d:(d&&Array.isArray(d.tasks)?d.tasks:null);
+  if(!arr){toast('הקובץ לא נראה כמו גיבוי של האפליקציה');return}
+  var have={},add=0,skip=0,cc=(d&&!Array.isArray(d)&&d.cc)||{};
+  S.tasks.forEach(function(t){have[t.id]=1});
+  function addCat(c){if(typeof c==='string'&&c&&S.cats.indexOf(c)<0){S.cats.push(c.slice(0,30));S.cc[c.slice(0,30)]=cc[c]!=null?+cc[c]:pickHue()}}
+  arr.slice(0,5000).forEach(function(x){
+    if(!x||typeof x.t!=='string'||!x.t.trim())return;
+    var id=(typeof x.id==='string'&&x.id)?x.id:Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+    if(have[id]){skip++;return}
+    var t={id:id,t:x.t.slice(0,200),cat:typeof x.cat==='string'?x.cat.slice(0,30):'',due:/^\d{4}-\d{2}-\d{2}$/.test(x.due||'')?x.due:'',rep:RL[x.rep]?x.rep:'',done:!!x.done,pr:(x.pr===1||x.pr===2)?x.pr:0,tm:/^\d{2}:\d{2}$/.test(x.tm||'')?x.tm:'',nt:typeof x.nt==='string'?x.nt.slice(0,2000):'',at:+x.at||Date.now()};
+    t.links=(Array.isArray(x.links)?x.links:[]).filter(function(l){return l&&typeof l.u==='string'&&/^https?:\/\//i.test(l.u)}).slice(0,20).map(function(l){return{u:l.u,n:String(l.n||'').slice(0,80)}});
+    t.sub=(Array.isArray(x.sub)?x.sub:[]).filter(function(s){return s&&typeof s.t==='string'}).slice(0,100).map(function(s){return{id:s.id||newSid(),t:s.t.slice(0,100),done:!!s.done}});
+    t.hist=[];H(t,'imp');
+    addCat(t.cat);
+    have[id]=1;S.tasks.push(t);add++});
+  (Array.isArray(d.cats)?d.cats:[]).forEach(addCat);
+  persist();render();closeMe();
+  toast(add?('יובאו '+add+' משימות'+(skip?', '+skip+' כבר קיימות':'')):(skip?'כל המשימות כבר קיימות':'לא נמצאו משימות לייבוא'))}
+var srchOn=false;
+function toggleSearch(){srchOn=!srchOn;if(!srchOn)$('q').value='';render();if(srchOn)$('q').focus()}
+function quickAdd(){
+  var el=$('qi'),v=el.value.trim();
+  if(!v)return;
+  var due='',tm='',w=v.split(/\s+/);
+  if(w.length>1&&/^([01]?\d|2[0-3]):[0-5]\d$/.test(w[w.length-1])){var tp=w.pop().split(':');tm=('0'+tp[0]).slice(-2)+':'+tp[1];v=w.join(' ')}
+  var last=w[w.length-1];
+  if(w.length>1&&(last==='היום'||last==='מחר')){due=last==='היום'?today():addDays(today(),1);w.pop();v=w.join(' ')}
+  else if(flt==='today')due=today();
+  if(tm&&!due)due=today();
+  var t={id:Date.now().toString(36)+Math.random().toString(36).slice(2,4),t:v.slice(0,200),cat:cat||'',due:due,tm:tm,rep:'',done:false,by:myId(),at:Date.now(),hist:[],asg:''};
+  H(t,'new');S.tasks.push(t);el.value='';persist();render();
+  toast(due?('נוספה: '+dlabel(t)):'המשימה נוספה')}
+function openFormQ(){var v=$('qi').value;openForm();$('ft').value=v;$('qi').value=''}
+function toggle(id){
+  var t=S.tasks.find(function(x){return x.id===id});if(!t)return;
+  var snap=JSON.stringify(t),was=t.done;
+  toggle0(id);
+  toast(t.rep&&!was?'בוצע! המשימה הבאה: '+fmt(t.due):(t.done?'המשימה הושלמה':'המשימה נפתחה מחדש'),function(){undoTask(snap)})}
+function undoTask(snap){var o=JSON.parse(snap),i=S.tasks.findIndex(function(x){return x.id===o.id});if(i<0)return;S.tasks[i]=o;persist();render()}
+var formPr=0,purgeArm=false;
+function drawPr(){$('fp').innerHTML=[['רגילה',0],['★ חשובה',1],['‼ דחופה',2]].map(function(o){return '<button class="'+(formPr===o[1]?'on':'')+'" onclick="setPr('+o[1]+')">'+o[0]+'</button>'}).join('')}
+function setPr(n){formPr=n;drawPr()}
+function autoArch(){
+  var now=Date.now(),lim=30*864e5,ch=0;
+  S.tasks.forEach(function(t){
+    if(!t.done||t.ar)return;
+    if(!t.dat){var h=(t.hist||[]).filter(function(x){return x.a==='done'}).pop();t.dat=h?h.ts:now;ch++}
+    if(now-t.dat>lim){t.ar=1;ch++}});
+  if(ch)persist()}
+function archDone(){
+  var n=0;S.tasks.forEach(function(t){if(t.done&&!t.ar){t.ar=1;n++}});
+  if(n){persist();render();toast('הועברו לארכיון: '+n)}}
+function purgeArch(){
+  var b=$('purge');if(!b)return;
+  if(!purgeArm){purgeArm=true;b.textContent='לחץ שוב למחיקה';setTimeout(function(){purgeArm=false;render()},2500);return}
+  purgeArm=false;
+  var ids=[];S.tasks.forEach(function(t){if(t.ar)(t.files||[]).forEach(function(f){ids.push(f.id)})});
+  delAssets(ids);S.tasks=S.tasks.filter(function(t){return !t.ar});persist();render();toast('הארכיון נמחק')}
+autoArch();
+var weekView=false,wkOff=0,wkSel='';
+function weekStart(o){var d=new Date();d.setDate(d.getDate()-d.getDay()+o*7);return iso(d)}
+function dkey(t){return (t.due||'9999-99-99')+' '+(t.tm||'99:99')}
+function dayLabel(d){var s=new Date(d+'T12:00:00').toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'short'});return d===today()?'היום, '+s:s}
+function inWeek(t){
+  var s=weekStart(wkOff),e=addDays(s,6),td=today();
+  if(!t.due)return false;
+  if(wkSel)return t.due===wkSel;
+  if(t.due>=s&&t.due<=e)return true;
+  return !t.done&&t.due<td&&s<=td&&td<=e}
+function toggleWeek(){weekView=!weekView;wkOff=0;wkSel='';if(weekView&&['open','all','done','star','mine'].indexOf(flt)<0)flt='open';render()}
+function wkNav(n){wkOff=n===0?0:wkOff+n;wkSel='';render()}
+function wkPick(d){wkSel=wkSel===d?'':d;render()}
+function weekBar(){
+  var s=weekStart(wkOff),td=today(),h='<div class="wkh"><button class="chip" onclick="wkNav(-1)">שבוע קודם</button><button class="chip" onclick="wkNav(0)">השבוע</button><button class="chip" onclick="wkNav(1)">שבוע הבא</button></div><div class="wkd">';
+  for(var i=0;i<7;i++){
+    var d=addDays(s,i),dt=new Date(d+'T12:00:00'),n=S.tasks.filter(function(t){return !t.ar&&!t.done&&t.due===d}).length;
+    h+='<button class="dc'+(d===td?' td':'')+(d===wkSel?' sel':'')+'" onclick="wkPick(\''+d+'\')"><small>'+dt.toLocaleDateString('he-IL',{weekday:'narrow'})+'</small><b>'+dt.getDate()+'</b><span>'+(n||'')+'</span></button>'}
+  return h+'</div>'}
+function doneMap(){
+  var m={},me=myId();
+  S.tasks.forEach(function(t){(t.hist||[]).forEach(function(h){if((h.a==='done'||h.a==='next')&&h.u===me){var k=iso(new Date(h.ts));m[k]=(m[k]||0)+1}})});
+  return m}
+function drawStats(){
+  var m=doneMap(),td=today(),days=[],mx=1,i,tot=0;
+  for(i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var k=iso(d),n=m[k]||0;tot+=n;if(n>mx)mx=n;days.push({n:n,l:d.toLocaleDateString('he-IL',{weekday:'narrow'})})}
+  var wk=0,s=weekStart(0);Object.keys(m).forEach(function(k){if(k>=s&&k<=td)wk+=m[k]});
+  var st=0,c=new Date();if(!m[iso(c)])c.setDate(c.getDate()-1);
+  while(m[iso(c)]&&st<400){st++;c.setDate(c.getDate()-1)}
+  var txt=!Object.keys(m).length?'הסיכום נבנה ממשימות שתסמן כבוצעות מעכשיו.':'השבוע הושלמו '+(wk===1?'משימה אחת':wk+' משימות')+(st>1?', רצף של '+st+' ימים':(st===1?', רצף: יום אחד':''));
+  $('stt').innerHTML='<p class="sub" style="margin:0 0 4px;font-weight:700">הסיכום שלי, 7 ימים אחרונים</p><div class="sbars">'+days.map(function(x){return '<div class="sb"><span>'+(x.n||'')+'</span><i style="height:'+(4+Math.round(x.n/mx*44))+'px"></i><small>'+x.l+'</small></div>'}).join('')+'</div><p class="sub" style="margin:6px 0 14px">'+txt+'</p>'}
+var AF=1,ZM=1;try{ZM=+localStorage.getItem('tasks-zoom-v1')||1}catch(e){}
+function applyZoom(){
+  var w=window.innerWidth||document.documentElement.clientWidth||390,sw=(window.screen&&screen.width)||0,z=1;
+  if(w<360)z=w/390;
+  else if(sw&&sw<=520&&w>sw*1.15)z=w/Math.max(sw,390);
+  AF=Math.max(.6,Math.min(z,2.6));
+  document.body.style.zoom=AF*ZM}
+function cycleZoom(){var z=[1,.9,.8,.7,.6,1.15,1.3],i=z.indexOf(ZM);ZM=z[(i+1)%z.length];try{localStorage.setItem('tasks-zoom-v1',ZM)}catch(e){}applyZoom();toast('גודל תצוגה: '+Math.round(ZM*100)+'%')}
+function toggleMenu(){var p=$('pop'),o=p.style.display==='none';p.style.display=o?'block':'none';$('popbg').style.display=o?'block':'none'}
+applyZoom();window.addEventListener('resize',applyZoom);
+var GH={repo:'',token:'',auto:true,last:0,day:'',err:''},ghT=0,ghDirty=false,ghBusy=false,ghArm='',fullFlag=false,KEEP=14;
+try{var g0=JSON.parse(localStorage.getItem('tasks-gh-v1')||'null');if(g0&&typeof g0==='object')GH=Object.assign(GH,g0)}catch(e){}
+function saveGH(){try{localStorage.setItem('tasks-gh-v1',JSON.stringify(GH))}catch(e){}}
+function ghOn(){return !!(GH&&GH.repo&&GH.token)}
+function dayAgo(n){var d=new Date();d.setDate(d.getDate()-n);return iso(d)}
+function ghErr(m){m=String(m||'');
+  if(/401/.test(m))return 'הטוקן לא תקין או פג תוקף';
+  if(/403/.test(m))return 'אין לטוקן הרשאת כתיבה (Contents: Read and write)';
+  if(/404/.test(m))return 'המאגר לא נמצא או שהטוקן לא מורשה אליו';
+  if(/409|422/.test(m))return 'התנגשות בגיבוי, ינסה שוב';
+  if(/fetch|network|load failed/i.test(m))return 'אין חיבור לאינטרנט';
+  return m}
+function ghApi(p,o){o=o||{};o.cache='no-store';o.headers=Object.assign({'Accept':'application/vnd.github+json','Authorization':'Bearer '+GH.token},o.headers||{});return fetch('https://api.github.com/repos/'+GH.repo+p,o)}
+function b64(s){var b=new TextEncoder().encode(s),r='';b.forEach(function(x){r+=String.fromCharCode(x)});return btoa(r)}
+function unb64(b){var s=atob(String(b).replace(/\s/g,'')),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return new TextDecoder().decode(a)}
+function ghPut(path,content,msg){
+  return ghApi('/contents/'+path).then(function(r){
+    if(r.status===200)return r.json().then(function(j){return j.sha});
+    if(r.status===404)return null;
+    throw new Error('get '+r.status)
+  }).then(function(sha){
+    var body={message:msg,content:b64(content)};if(sha)body.sha=sha;
+    return ghApi('/contents/'+path,{method:'PUT',body:JSON.stringify(body)})
+  }).then(function(r){if(!r.ok)throw new Error('put '+r.status);return r.json()})}
+function ghPrune(){
+  var cut=dayAgo(KEEP);
+  return ghApi('/contents/tasks/daily').then(function(r){return r.ok?r.json():[]}).then(function(a){
+    var old=(a||[]).filter(function(x){return /^\d{4}-\d{2}-\d{2}\.json$/.test(x.name)&&x.name.slice(0,10)<cut});
+    return old.reduce(function(p,x){return p.then(function(){return ghApi('/contents/tasks/daily/'+x.name,{method:'DELETE',body:JSON.stringify({message:'prune '+x.name,sha:x.sha})})})},Promise.resolve())
+  }).catch(function(){})}
+function ghBackup(manual){
+  if(!ghOn()){if(manual)toast('קודם הגדר מאגר וטוקן');return Promise.resolve(false)}
+  if(ghBusy){if(manual)toast('גיבוי כבר רץ, נסה שוב עוד רגע');return Promise.resolve(false)}
+  ghBusy=true;ghDirty=false;
+  var data=JSON.stringify({v:1,app:'tasks',exported:new Date().toISOString(),cats:S.cats,cc:S.cc,tasks:S.tasks},null,1),day=today(),stamp=new Date().toISOString();
+  var p=ghPut('tasks/latest.json',data,'backup '+stamp).then(function(){return ghPut('tasks/daily/'+day+'.json',data,'daily '+day)});
+  if(GH.day!==day)p=p.then(function(){return ghPrune()}).then(function(){GH.day=day});
+  return p.then(function(){GH.last=Date.now();GH.err='';saveGH();ghStatus();if(manual)toast('הגיבוי נשמר ב-GitHub');return true})
+   .catch(function(e){ghDirty=true;GH.err=ghErr(e&&e.message);saveGH();ghStatus();if(manual)toast('הגיבוי נכשל: '+GH.err);return false})
+   .then(function(v){ghBusy=false;return v})}
+function ghSchedule(){
+  ghDirty=true;
+  if(!ghOn()||!GH.auto)return;
+  clearTimeout(ghT);ghT=setTimeout(function(){ghBackup(false)},90000)}
+function ghSave(){
+  var r=$('ghr').value.trim(),t=$('ght').value.trim()||GH.token;
+  if(!/^[\w.-]+\/[\w.-]+$/.test(r)){toast('שם המאגר בפורמט: משתמש/מאגר');return}
+  if(!t){toast('חסר טוקן');return}
+  fetch('https://api.github.com/repos/'+r,{cache:'no-store',headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+t}}).then(function(x){
+    if(!x.ok)throw new Error('get '+x.status);return x.json()
+  }).then(function(j){
+    if(!j.private){GH.err='המאגר ציבורי, הגיבוי היה גלוי לכולם. השתמש במאגר פרטי.';ghStatus();toast('המאגר ציבורי, לא נשמר');return}
+    GH.repo=r;GH.token=t;GH.err='';saveGH();$('ght').value='';ghStatus();return ghBackup(true)
+  }).catch(function(e){GH.err=ghErr(e&&e.message);ghStatus();toast(GH.err)})}
+function ghToggle(){GH.auto=!GH.auto;saveGH();ghStatus();if(GH.auto&&ghDirty)ghSchedule()}
+function ghForget(){
+  var b=$('ghf');
+  if(ghArm!=='forget'){ghArm='forget';b.textContent='לחץ שוב לניתוק';setTimeout(function(){if(ghArm==='forget'){ghArm='';ghStatus()}},3000);return}
+  ghArm='';GH.repo='';GH.token='';GH.last=0;GH.err='';saveGH();$('ghr').value='';ghStatus();toast('הגיבוי ל-GitHub נותק, הטוקן נמחק מהמכשיר')}
+function ghStatus(){
+  var s=$('ghs');if(!s)return;
+  if(GH.repo&&!$('ghr').value)$('ghr').value=GH.repo;
+  $('ghoff').textContent=GH.auto?'אוטומטי: פועל':'אוטומטי: כבוי';
+  $('ghf').textContent='ניתוק';
+  var t=!ghOn()?'לא מחובר. הוראות ב-README.':(GH.last?'גיבוי אחרון: '+ago(GH.last):'עדיין לא בוצע גיבוי');
+  s.textContent=GH.err?('שגיאה: '+GH.err+' | '+t):t}
+function ghList(){
+  if(!ghOn()){toast('קודם הגדר מאגר וטוקן');return}
+  ghApi('/contents/tasks/daily').then(function(r){return r.status===404?[]:(r.ok?r.json():Promise.reject(new Error('get '+r.status)))}).then(function(a){
+    var names=(a||[]).map(function(x){return x.name}).filter(function(n){return /^\d{4}-\d{2}-\d{2}\.json$/.test(n)}).sort().reverse().slice(0,KEEP);
+    $('ghl').innerHTML='<p class="sub" style="font-size:12px;margin:0 0 6px">בחר גיבוי לשחזור. זה מחליף את כל המשימות הנוכחיות, ואפשר לבטל מיד אחרי:</p><div class="row" style="flex-wrap:wrap;overflow:visible"><button class="chip" onclick="ghRestore(\'tasks/latest.json\',this)">האחרון</button>'+names.map(function(n){return '<button class="chip" onclick="ghRestore(\'tasks/daily/'+n+'\',this)">'+esc(n.slice(0,10))+'</button>'}).join('')+'</div>'
+  }).catch(function(e){toast(ghErr(e&&e.message))})}
+function ghRestore(path,btn){
+  if(ghArm!==path){ghArm=path;btn.textContent='לחץ שוב לשחזור';setTimeout(function(){if(ghArm===path){ghArm='';ghList()}},3000);return}
+  ghArm='';
+  ghApi('/contents/'+path).then(function(r){if(!r.ok)throw new Error('get '+r.status);return r.json()}).then(function(j){restoreFull(JSON.parse(unb64(j.content)))}).catch(function(e){toast('השחזור נכשל: '+ghErr(e&&e.message))})}
+function restoreFull(d){
+  var arr=d&&Array.isArray(d.tasks)?d.tasks:null;
+  if(!arr){toast('הקובץ לא נראה כמו גיבוי של האפליקציה');return}
+  var snap=JSON.stringify({tasks:S.tasks,cats:S.cats,cc:S.cc}),out=[];
+  arr.slice(0,5000).forEach(function(x){
+    if(!x||typeof x.t!=='string'||!x.t.trim())return;
+    var t={id:(typeof x.id==='string'&&x.id)?x.id.slice(0,40):Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:x.t.slice(0,200),cat:typeof x.cat==='string'?x.cat.slice(0,30):'',due:/^\d{4}-\d{2}-\d{2}$/.test(x.due||'')?x.due:'',tm:/^\d{2}:\d{2}$/.test(x.tm||'')?x.tm:'',rep:RL[x.rep]?x.rep:'',done:!!x.done,pr:(x.pr===1||x.pr===2)?x.pr:0,nt:typeof x.nt==='string'?x.nt.slice(0,2000):'',at:+x.at||Date.now()};
+    if(x.ar)t.ar=1;if(+x.dat)t.dat=+x.dat;if(typeof x.ord==='number')t.ord=x.ord;
+    t.links=(Array.isArray(x.links)?x.links:[]).filter(function(l){return l&&typeof l.u==='string'&&/^https?:\/\//i.test(l.u)}).slice(0,20).map(function(l){return{u:l.u,n:String(l.n||'').slice(0,80)}});
+    t.sub=(Array.isArray(x.sub)?x.sub:[]).filter(function(s){return s&&typeof s.t==='string'}).slice(0,100).map(function(s){return{id:String(s.id||newSid()).slice(0,20),t:s.t.slice(0,100),done:!!s.done}});
+    t.hist=(Array.isArray(x.hist)?x.hist:[]).filter(function(h){return h&&typeof h.a==='string'&&+h.ts}).slice(-100).map(function(h){return{a:h.a.slice(0,12),u:typeof h.u==='string'?h.u.slice(0,40):'',ts:+h.ts,d:(h.d&&typeof h.d==='object')?{f:String(h.d.f==null?'':h.d.f).slice(0,200),t:String(h.d.t==null?'':h.d.t).slice(0,200)}:''}});
+    out.push(t)});
+  var cats=(Array.isArray(d.cats)?d.cats:[]).filter(function(c){return typeof c==='string'&&c}).map(function(c){return c.slice(0,30)}),cc={};
+  out.forEach(function(t){if(t.cat&&cats.indexOf(t.cat)<0)cats.push(t.cat)});
+  cats.forEach(function(c){var v=d.cc&&d.cc[c];cc[c]=(typeof v==='number')?v:pickHue()});
+  S={tasks:out,cats:cats,cc:cc};persist();closeMe();render();
+  toast('שוחזרו '+out.length+' משימות',function(){var o=JSON.parse(snap);S={tasks:o.tasks,cats:o.cats,cc:o.cc};persist();render()})}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&ghDirty&&ghOn()&&GH.auto){clearTimeout(ghT);ghBackup(false)}});
+if(ghOn()&&GH.auto&&Date.now()-GH.last>12*3600e3)setTimeout(function(){ghBackup(false)},5000);
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){})}catch(e){}
+function drawAv(){
+  var b=$('av'),n=(meInfo&&meInfo.name)||'',f=n?n.charAt(0):'☰';
+  b.textContent='';
+  if(meInfo&&meInfo.avatarUrl){var i=document.createElement('img');i.alt='';i.onerror=function(){b.textContent=f};i.src=meInfo.avatarUrl;b.appendChild(i)}
+  else b.textContent=f}
+function openMe(){
+  $('mn').textContent='המשימות שלי';
+  $('ms').textContent=cloudOK?'מחובר דרך חשבון Claude. המשימות מסונכרנות בין המכשירים שלך.':'כל המשימות נשמרות במכשיר הזה בלבד. מומלץ לגבות מדי פעם.';
+  $('dbg').textContent='תצוגה: '+innerWidth+'×'+innerHeight+', מסך '+((window.screen&&screen.width)||'?')+', צפיפות '+(window.devicePixelRatio||1)+', קנה מידה '+(AF*ZM).toFixed(2);bkLabel();drawStats();ghStatus();$('ov4').classList.add('show')}
+function closeMe(){$('ov4').classList.remove('show')}
+function drawSpaces(){
+  var sp=$('spaces'),gb=$('gbar');
+  if(!cloudOK){sp.style.display='none';gb.style.display='none';return}
+  var ids=Object.keys(groups).sort(function(a,b){return String(groups[a].name).localeCompare(String(groups[b].name),'he')});
+  function ch(id,n){return '<button class="chip'+(space===id?' on':'')+'" onclick="goSpace(\''+id+'\')">'+esc(n)+'</button>'}
+  sp.style.display='';
+  sp.innerHTML=ch('me','אישי')+ids.map(function(id){return ch(id,groups[id].name||'קבוצה')}).join('')+'<button class="chip" onclick="openGrp()">＋ קבוצה</button>';
+  var d=groups[space];
+  if(space==='me'||!d){gb.style.display='none';return}
+  gb.style.display='';$('gc').textContent=d.code||'';
+  var mem=d.members||[];
+  userNS.profiles(mem).then(function(ps){$('gm').textContent='חברים: '+mem.map(function(i){var p=ps[i];return p?(p.isMe?'אני':(p.name||'משתמש')):'משתמש'}).join(', ')})}
+function goSpace(id){
+  if(id===space)return;
+  if(sendT){clearTimeout(sendT);sendT=0;flushNow()}
+  space=id;cat='';flt='open';applyCloud(true)}
+function openGrp(){$('gn').value='';$('gj').value='';$('ov3').classList.add('show')}
+function closeGrp(){$('ov3').classList.remove('show')}
+function mkGroup(){
+  var n=$('gn').value.trim();if(!n||!dbh)return;
+  var id=Date.now().toString(36)+Math.random().toString(36).slice(2,6),cats=['כללי','קניות','בית'],cc={};
+  cats.forEach(function(c,i){cc[c]=PAL[(i*4+2)%PAL.length]});
+  want=id;closeGrp();
+  dbh.doc('groups/'+id).set({name:n,code:Math.random().toString(36).slice(2,8).toUpperCase(),members:[uid],tasks:{},cats:cats,cc:cc})
+  .catch(function(){want=null;toast('אין הרשאה ליצור קבוצה')})}
+function joinGroup(){
+  var c=$('gj').value.trim().toUpperCase();if(!c||!dbh)return;
+  dbh.collection('groups').where('code','==',c).get().then(function(q){
+    if(q.empty){toast('קוד לא נמצא');return}
+    var x=q.docs[0],m=(x.data().members||[]).slice();
+    closeGrp();
+    if(m.indexOf(uid)>=0){space=x.id;applyCloud(true);return}
+    want=x.id;m.push(uid);
+    return dbh.doc('groups/'+x.id).update({members:m})
+  }).catch(function(){want=null;toast('לא הצלחתי להצטרף, בדוק הרשאות')})}
+function leaveGrp(){
+  var d=groups[space];if(!d)return;
+  var b=$('lv');
+  if(!lvArm){lvArm=true;b.textContent='לחץ שוב ליציאה';setTimeout(function(){lvArm=false;b.textContent='יציאה מהקבוצה'},2500);return}
+  lvArm=false;b.textContent='יציאה מהקבוצה';
+  var id=space,m=(d.members||[]).filter(function(x){return x!==uid}),r=dbh.doc('groups/'+id);
+  space='me';cat='';applyCloud(true);
+  (m.length?r.update({members:m}):r.delete()).catch(function(){toast('הפעולה נכשלה')})}
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){});
+initCloud();
+$('ft').addEventListener('keydown',function(e){if(e.key==='Enter')save()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeForm();closeCats();closeGrp();closeMe();closeSort()}});
+render();
+</script>
+</body>
+</html>
